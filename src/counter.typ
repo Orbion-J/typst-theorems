@@ -12,11 +12,11 @@
   /// -> str
   counter,
   /// -> int | array | function
-  update
+  update,
 ) = {
   return thm-counters.update(x => {
     if type(update) == int {
-      x.insert(counter, (update, ))
+      x.insert(counter, (update,))
     } else if type(update) == array {
       x.insert(counter, update)
     } else if type(update) == function {
@@ -32,13 +32,13 @@
 /// -> array
 #let thm-counter-get(
   /// -> str
-  counter
+  counter,
 ) = {
   if (counter == "heading") {
     return _heading-counter.get()
   }
   if not counter in thm-counters.get().keys() {
-    return (0, )
+    return (0,)
   }
   return thm-counters.get().at(counter)
 }
@@ -52,12 +52,12 @@
   /// -> str
   base: none,
   /// -> int
-  base-level: none
+  base-level: none,
 ) = {
-  thm-counter-update("heading", _heading-counter.get())
+  thm-counter-update("heading", _heading-counter.get()) // What's that for??
   thm-counters.update(counters => {
     if not counter in counters.keys() {
-      counters.insert(counter, (0, ))
+      counters.insert(counter, (0,))
     }
 
     let tc = counters.at(counter)
@@ -68,7 +68,7 @@
       if base-level != none {
         if bc.len() < base-level {
           bc = bc + (0,) * (base-level - bc.len())
-        } else if bc.len() > base-level{
+        } else if bc.len() > base-level {
           bc = bc.slice(0, base-level)
         }
       }
@@ -81,7 +81,7 @@
       }
     } else {
       // If we have no base counter, just count one level
-      counters.at(counter) = (tc.last() + 1, )
+      counters.at(counter) = (tc.last() + 1,)
     }
 
     return counters
