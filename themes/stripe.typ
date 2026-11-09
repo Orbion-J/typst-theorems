@@ -1,4 +1,4 @@
-#import "../src/thm.typ": thm, thm-fmt-block, proof-body-fmt
+#import "../src/thms.typ": proof-body-fmt, thm, thm-fmt-block
 
 /// Set of theorem environments, with stripes
 
@@ -7,8 +7,6 @@
 /// Wrapper around @thm-fmt-block.
 /// -> content
 #let thm-fmt-stripe(
-  /// -> dictionary
-  thm,
   /// Arguments, passed on to @thm-fmt-block
   /// -> arguments
   ..args,
@@ -19,107 +17,98 @@
   /// -> relative | dictionary
   inset: (x: 1.0em, y: 0.2em),
 ) = {
-  stripe = thm.args.remove("stripe", default: stripe)
-  inset  = thm.args.remove("inset",  default: inset)
   thm-fmt-block(
-    thm,
     ..args,
-    block-args: (
-      stroke: (left: stripe),
-      inset: inset
-    ),
+    stroke: (left: stripe),
+    inset: inset,
   )
 }
 
 #let thm = thm.with(
-  fmt: thm-fmt-stripe.with(
-    name-fmt: x => [(#x)],
-    title-fmt: strong,
-    body-fmt: emph,
-    separator: [*.* ]
-  )
+  fmt: thm-fmt-stripe,
+  name-fmt: x => [(#x)],
+  title-fmt: strong,
+  body-fmt: emph,
+  separator: [*.* ],
 )
 
 #let thm-def = thm.with(
-  fmt: thm-fmt-stripe.with(
-    name-fmt: x => [(#x)],
-    title-fmt: strong,
-    body-fmt: x => x,
-    separator: [*.* ]
-  )
+  fmt: thm-fmt-stripe,
+  name-fmt: x => [(#x)],
+  title-fmt: strong,
+  body-fmt: x => x,
+  separator: [*.* ],
 )
 
 #let thm-rem = thm.with(
   numbering: none,
-  fmt: thm-fmt-stripe.with(
-    name-fmt: name => emph([(#name)]),
-    title-fmt: emph,
-    body-fmt: x => x,
-    separator: [. ]
-  )
+  fmt: thm-fmt-stripe,
+  name-fmt: name => emph([(#name)]),
+  title-fmt: emph,
+  body-fmt: x => x,
+  separator: [. ],
 )
 
 
 #let theorem = thm.with(
   supplement: "Theorem",
   counter: "Theorem",
-  stripe: 2pt + olive
+  stripe: 2pt + olive,
 )
 #let proposition = thm.with(
   supplement: "Proposition",
   counter: "Theorem",
-  stripe: 2pt + green
+  stripe: 2pt + green,
 )
 #let lemma = thm.with(
   supplement: "Lemma",
   counter: "Theorem",
-  stripe: 2pt + blue
+  stripe: 2pt + blue,
 )
 #let conjecture = thm.with(
   supplement: "Conjecture",
   counter: "Theorem",
-  stripe: 2pt + red
+  stripe: 2pt + red,
 )
 
 #let corollary = thm.with(
   supplement: "Corollary",
   counter: "Sub-Theorem",
   base: "Theorem",
-  stripe: 2pt + orange
+  stripe: 2pt + orange,
 )
 
 #let definition = thm-def.with(
   supplement: "Definition",
   counter: "Theorem",
-  stripe: 2pt + eastern
+  stripe: 2pt + eastern,
 )
 #let example = thm-def.with(
   supplement: "Example",
   counter: "Sub-Theorem",
   base: "Theorem",
-  stripe: 2pt + maroon
+  stripe: 2pt + maroon,
 )
 
 #let problem = thm-def.with(
   supplement: "Problem",
-  counter: "Problem"
+  counter: "Problem",
 )
 
 #let remark = thm-rem.with(
   supplement: "Remark",
 )
 #let claim = thm-rem.with(
-  supplement: "Claim"
+  supplement: "Claim",
 )
 
 #let proof = thm.with(
   supplement: "Proof",
   numbering: none,
-  fmt: thm-fmt-stripe.with(
-    name-fmt: emph,
-    title-fmt: emph,
-    body-fmt: proof-body-fmt,
-    separator: [. ]
-  ),
-  stripe: 2pt + gray
+  fmt: thm-fmt-stripe,
+  name-fmt: emph,
+  title-fmt: emph,
+  body-fmt: proof-body-fmt,
+  separator: [. ],
+  stripe: 2pt + gray,
 )
