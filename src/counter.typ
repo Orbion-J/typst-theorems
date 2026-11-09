@@ -1,8 +1,9 @@
 /// State containing a dictionary of theorem environment counters.
 /// Each dictionary key is a counter name, and each entry is a counter value
 /// (array of integers).
+/// Also contains an entry `all` with the list of all numbers that appear in the document
 /// -> state
-#let thm-counters = state("thm-counters", (:))
+#let thm-counters = state("thm-counters", (all: ()))
 
 #let _heading-counter = counter(heading)
 
@@ -60,6 +61,7 @@
       counters.insert(counter, (0,))
     }
 
+    let counter-updated = ()
     let tc = counters.at(counter)
     if base != none {
       let bc = counters.at(base)
@@ -75,14 +77,17 @@
 
       // Reset counter if the base counter has updated
       if tc.slice(0, -1) == bc {
-        counters.at(counter) = (..bc, tc.last() + 1)
+        counter-updated = (..bc, tc.last() + 1)
       } else {
-        counters.at(counter) = (..bc, 1)
+        counter-updated = (..bc, 1)
       }
     } else {
       // If we have no base counter, just count one level
-      counters.at(counter) = (tc.last() + 1,)
+      counter-updated = (tc.last() + 1,)
     }
+
+    counters.at(counter) = counter-updated
+    counters.at("all").push(counter-updated)
 
     return counters
   })
