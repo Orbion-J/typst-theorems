@@ -25,7 +25,7 @@
           f: v => v.info.name,
         )
         ref(r.target, supplement: none)
-      } else if r.supplement == [%] {
+      } else if r.supplement == [] {
         show metadata: filter-metadata.with(
           kind: "thm-number-ref",
           f: v => context resolve-number(v.info.numbering, v.id),
@@ -67,7 +67,7 @@
   ref-fmt: (supplement, number, name) => [#supplement~#number],
 ) = {
   let supplement = ref(label, supplement: [!!])
-  let number = ref(label, supplement: [%])
+  let number = ref(label, supplement: [])
   let name = ref(label, supplement: [!])
   ref-fmt(supplement, number, name)
 }

@@ -38,7 +38,7 @@
 ]
 
 
-
+/*
 = Setup
 
 #example-code(
@@ -378,8 +378,12 @@ Thanks to
 #set page(margin: 0.7in)
 
 
+*/
 = Function documentation
 
+
+
+/*
 #counter(heading).update((1, 0))
 #set heading(numbering: none, outlined: false)
 
@@ -410,7 +414,7 @@ Thanks to
     thm-fmt-block: thm-fmt-block,
     proof: proof,
     proof-body-fmt: proof-body-fmt,
-    tag: tag,
+    tag: tagger.tag,
     qedhere: qedhere,
   ),
 )
@@ -448,93 +452,6 @@ Thanks to
       "thm-rules",
       "thm-fmt-block",
       "proof-body-fmt",
-    ).position(
-      x => (f.name == x)
-    )
-  },
-  show-outline: true,
-  first-heading-level: 2,
-  show-module-name: false,
-  break-param-descriptions: true,
-)
-
-
-#counter(heading).update((1, 1))
-#heading(level: 2, outlined: true, numbering: "A.1.")[thm-state]
-
-Methods for restating, reformatting, filtering, and manipulating theorem
-environments from elsewhere in the document.
-Every call to #fn("thm") appends a `thm` data dictionary to the state
-#var("thm-stored"), where the keys of `thm` are as described in #var("thm.fmt").
-
-Import all functions using
-#example-code(
-```typ
-#import thm-state: *
-```
-)
-
-
-#let thm-state = tidy.parse-module(
-  read("src/state.typ"),
-  name: "ctheorems",
-  enable-curried-functions: false,
-  preamble: "#set heading(outlined: false);",
-  scope: (
-    thm-rules-1: (..args, doc) => {
-      counter(heading).update(0)
-      thm-stored.update(())
-      thm-counters.update((:))
-      thm-rules(
-        ..args.named(),
-        doc
-      )
-    },
-    thm-rules-2: (..args, doc) => {
-      thm-rules(
-        ..args.named(),
-        doc
-      )
-    },
-    thm: thm,
-    proof: proof,
-    proof-body-fmt: proof-body-fmt,
-    tag: tag,
-    qedhere: qedhere,
-    thm-display-1: thm-display,
-    thm-restate: thm-restate,
-  ),
-)
-
-
-#tidy.show-module(
-  thm-state,
-  style: (
-    show-outline: tidy.styles.default.show-outline,
-    show-type: tidy.styles.default.show-type,
-    show-function: tidy.styles.default.show-function,
-    show-parameter-list: tidy.styles.default.show-parameter-list,
-    show-parameter-block: tidy.styles.default.show-parameter-block,
-    show-reference: tidy.styles.default.show-reference,
-    show-variable: tidy.styles.default.show-variable,
-    show-example: tidy.show-example.show-example.with(
-      scale-preview: 100%,
-      layout: layout-example,
-      preview-block: block.with(
-        radius: 3pt,
-        fill: rgb("#e4e5ea"),
-      ),
-      code-block: block.with(
-        radius: 3pt,
-        stroke: .5pt + luma(200),
-        breakable: false
-      )
-    ),
-  ),
-  sort-functions: f => {
-    (
-      "thm-restate",
-      "thm-display",
     ).position(
       x => (f.name == x)
     )
@@ -603,7 +520,6 @@ Import all functions using
 )
 
 
-
 #pagebreak()
 
 
@@ -635,7 +551,7 @@ These styles have been used to provide the following environments.
 // dir: btt,
 ```
 >>>#counter(heading).update(0)
->>>#thm-counter.thm-counters.update(x => (:))
+>>>#thm-counter.thm-counters.update(_ => (all:()))
 <<<#import "@preview/ctheorems:2.0.0": *
 #import thm-themes.ams: *
 #show: thm-rules
@@ -723,7 +639,7 @@ stripes on the left sides of theorems.
 // dir: btt,
 ```
 >>>#counter(heading).update(0)
->>>#thm-counter.thm-counters.update(x => (:))
+>>>#thm-counter.thm-counters.update(_ => (all:()))
 <<<#import "@preview/ctheorems:2.0.0": *
 #import thm-themes.stripe: *
 #show: thm-rules

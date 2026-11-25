@@ -1,7 +1,7 @@
 #import "ref.typ": *
 #import "thm.typ": *
 #import "proof.typ": *
-#import "tagger.typ": *
+#import "tagger.typ" as tg
 
 /// Wrapper around `proofs.qed-here` so it can be used properly in equations.
 /// Uses `tagger`.
@@ -30,9 +30,11 @@
 /// -> metadata
 #let qedhere = metadata("qedhere")
 
-#let resolve-qedhere(body) = {
+#let resolve-qedhere(body, tagger: true) = {
   show math.equation: it => {
-    show metadata.where(value: "qedhere"): tag(qed-here-noflush)
+    show metadata.where(value: "qedhere"): if tagger {
+      tg.tag(qed-here-noflush)
+    } else { qed-here }
     it
   }
 
@@ -94,10 +96,11 @@
   /// )
   /// -> content
   qed-symbol: $qed$,
+  tagger: true,
 ) = {
   show: resolve-numbers
 
-  show: tagger
+  show: if tagger { tg.tagger } else { it => it }
 
   show figure.where(kind: "thm"): it => {
     set block(breakable: true)
@@ -110,7 +113,7 @@
 
   show: show-qed.with(qed-symbol: qed-symbol)
 
-  show: resolve-qedhere
+  show: resolve-qedhere.with(tagger:tagger)
 
   body
 }

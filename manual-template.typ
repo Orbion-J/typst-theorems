@@ -1,7 +1,7 @@
 #import "@preview/tidy:0.4.2"
 #import "lib.typ": *
 #import thm-counter: *
-#import thm-state: *
+// #import thm-state: *
 #import thm-themes.ams: *
 
 #let project(title: "", author: "", url: "", body) = {
@@ -141,13 +141,13 @@
 
 #let scope = (
   thm-themes: thm-themes,
-  thm-state: thm-state,
+  // thm-state: thm-state,
   thm-counter: thm-counter,
   thm-rules: thm-rules,
   thm: thm,
   proof: proof,
   proof-body-fmt: proof-body-fmt,
-  tag: tag,
+  tag: tagger.tag,
   qedhere: qedhere,
   // thm-display: thm-display,
   // thm-restate: thm-restate,
@@ -179,6 +179,6 @@
 )
 
 #let fn(fn, post: "()", module: "ctheorems") = {
-  link(label(module + "-" + fn + post), raw(lang: "typ", fn))
+  // link(label(module + "-" + fn + post), raw(lang: "typ", fn))
 }
 #let var = fn.with(post: "")
