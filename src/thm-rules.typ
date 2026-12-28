@@ -1,47 +1,6 @@
 #import "ref.typ": *
 #import "thm.typ": *
 #import "proof.typ": *
-#import "tagger.typ" as tg
-
-/// Wrapper around `proofs.qed-here` so it can be used properly in equations.
-/// Uses `tagger`.
-/// #example(```
-/// >>> #show: thm-rules
-/// #proof[
-///   #lorem(3)
-///   $ x^2 + y^2 = z^2. #qedhere $
-/// ]
-///
-/// #proof[
-///   + #lorem(4)
-///   + #lorem(5) #qedhere
-/// ]
-///
-/// #proof[
-///   $
-///     (a + b)^2 &= (a + b)(a + b) \
-///               &= a^2 + 2 a b + b^2. #qedhere
-///   $
-/// ]
-/// ```,
-/// mode: "markup",
-/// scope: (thm-rules: thm-rules-2)
-/// )
-/// -> metadata
-#let qedhere = metadata("qedhere")
-
-#let resolve-qedhere(body, tagger: true) = {
-  show math.equation: it => {
-    show metadata.where(value: "qedhere"): if tagger {
-      tg.tag(qed-here-noflush)
-    } else { qed-here }
-    it
-  }
-
-  show metadata.where(value: "qedhere"): qed-here
-
-  body
-}
 
 #let resolve-numbers(body) = {
   show metadata: filter-metadata.with(kind: "thm-number-new", f: v => {
@@ -96,24 +55,19 @@
   /// )
   /// -> content
   qed-symbol: $qed$,
-  tagger: true,
 ) = {
   show: resolve-numbers
-
-  show: if tagger { tg.tagger } else { it => it }
 
   show figure.where(kind: "thm"): it => {
     set block(breakable: true)
     set align(left)
-    show: show-hasqed.with(fig: it)
+    show: show-qed-default.with(fig: it)
     it.body
   }
 
   show ref: show-ref
 
   show: show-qed.with(qed-symbol: qed-symbol)
-
-  show: resolve-qedhere.with(tagger:tagger)
 
   body
 }

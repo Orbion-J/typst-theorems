@@ -75,7 +75,7 @@
 /// Remove the links of the reference.
 /// NOT WORKING
 #let no-link-ref(body) = {
-  // show link: underline
+  // show ref: it => it.body
   // show ref: r => repr(r)
   body
 }

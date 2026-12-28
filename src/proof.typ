@@ -2,15 +2,46 @@
 #import "thm.typ": *
 
 /// Various metadata objects that are resolved to the qed symbol given to @thm-rules.
-/// - the bare qed symbol
+/// - The bare qed symbol.
 #let qed-symbol = metadata("thm-qed-symbol")
-/// - the qed symbol, at the end of a proof
-#let qed-end = metadata("thm-qed-end")
-/// - the qed symbol, flushed to the right
-#let qed-flushed = [#h(1fr) #metadata("thm-qed-symbol")]
-/// - displays the qed symbol here and removes the one at the end (`qed-end`)
-#let qed-here-noflush = [#metadata("thm-qed-here") #metadata("thm-qed-symbol")]
-#let qed-here = [#h(1fr) #qed-here-noflush]
+/// - The defaut position for a qed symbol.
+///   Is only displayed in a theorem block where there is no `qedhere`.
+///   Can be used in the proof formatter function.
+#let qed-default = metadata("thm-qed-default")
+/// - The qed symbol is displayed here and no at the defaut position `qed-default`.
+///   `qedhere` is flushed`. `qedhere-noflush` is a non-flushed variant.
+/// #example(```
+/// >>> #show: thm-rules
+/// #proof[
+///   #lorem(3)
+///   $ x^2 + y^2 = z^2. #qedhere $
+/// ]
+///
+/// #proof[
+///   + #lorem(4)
+///   + #lorem(5) #qedhere
+/// ]
+///
+/// #proof[
+///   $
+///     (a + b)^2 &= (a + b)(a + b) \
+///               &= a^2 + 2 a b + b^2. #qedhere
+///   $
+/// ]
+/// ```,
+/// mode: "markup",
+/// scope: (thm-rules: thm-rules-2)
+/// )
+#let qedhere-noflush = [#metadata("thm-qed-here") #metadata("thm-qed-symbol")]
+#let qedhere = [#h(1fr) #qedhere-noflush]
+
+#let qed-flushed = [#h(1fr) #qed-symbol]
+#let has-qedhere(it) = (
+  query(
+    metadata.where(value: "thm-qed-here").within(it.location()),
+  ).len()
+    != 0
+)
 
 
 /// Used as @thm-fmt-block.body-fmt by @proof, for properly styling proofs
@@ -46,9 +77,9 @@
 ) = {
   body
   if qed == auto {
-    qed-end
+    qed-default
   } else if qed == true {
-    qed-flushed
+    [#h(1fr) #qed-symbol]
   } else if qed == false {
     none
   } else {
@@ -86,25 +117,34 @@
 )
 
 
-// Show rule that checks if there is a qedhere in the proof
-// to know wether or not to display the qed-end.
-#let show-hasqed(fig: none, it) = {
-  show metadata.where(value: "thm-qed-end"): context {
-    let has-qedhere = (
-      query(
-        metadata.where(value: "thm-qed-here").within(fig.location()),
-      ).len()
-        != 0
-    )
-    if has-qedhere { none } else {
+// Show rule that checks if there is a `qedhere` in the proof
+// to know wether or not to display the `qed-default`.
+#let show-qed-default(fig: none, it) = {
+  show metadata.where(value: "thm-qed-default"): context {
+    if has-qedhere(fig) {
+      none
+    } else {
       qed-flushed
     }
   }
   it
 }
 
-// Show rule for the other qed metadata objects
+// Show rule for the qed symbol
 #let show-qed(qed-symbol: $qed$, it) = {
+  show math.equation.where(block: true): it => {
+    // In a block equation, extract the qed symbol from the equation and place it in the parent so that it can be flushed properly
+    if has-qedhere(it) {
+      let eq-no-qed = {
+        show metadata.where(value: "thm-qed-symbol"): none
+        it
+      }
+      [#place(qed-flushed) #eq-no-qed]
+    } else {
+      it
+    }
+  }
+
   show metadata.where(value: "thm-qed-symbol"): qed-symbol
 
   // show metadata.where(value: "thm-qed-here"): none
