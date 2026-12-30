@@ -1,7 +1,6 @@
 #import "@preview/tidy:0.4.2"
-#import "lib.typ": *
+#import "../lib.typ": *
 #import thm-counter: *
-// #import thm-state: *
 #import thm-themes.ams: *
 
 #let project(title: "", author: "", url: "", body) = {
@@ -15,8 +14,7 @@
   show heading.where(level: 2): it => pad(bottom: 0.5em, it)
   // show link: it => underline(text(fill: blue, it))
   show link: it => text(blue, it)
-  show raw: set text(font: "Cascadia Code")
-
+  // show raw: set text(font: "Cascadia Code")
 
   block(below: 1.5em, text(weight: 500, 2.7em, title))
 
@@ -41,19 +39,28 @@
 
 #let LATEX = box({
   set text(font: "New Computer Modern")
-  [L];box(move(
-    dx: -5.2pt, dy: -1.2pt,
-    box(scale(65%)[A])
-  ));box(move(
-    dx: -7.8pt, dy: 0pt,
-    [T]
-  ));box(move(
-    dx: -9.6pt, dy: 2.7pt,
-    box(scale(100%)[E])
-  ));box(move(
-    dx: -11.2pt, dy: 0pt,
-    [X]
-  ));h(-10.6pt)
+  [L]
+  box(move(
+    dx: -5.2pt,
+    dy: -1.2pt,
+    box(scale(65%)[A]),
+  ))
+  box(move(
+    dx: -7.8pt,
+    dy: 0pt,
+    [T],
+  ))
+  box(move(
+    dx: -9.6pt,
+    dy: 2.7pt,
+    box(scale(100%)[E]),
+  ))
+  box(move(
+    dx: -11.2pt,
+    dy: 0pt,
+    [X],
+  ))
+  h(-10.6pt)
 })
 
 
@@ -66,9 +73,8 @@
   scale-preview: auto,
   code-block: block,
   preview-block: block,
-  col-spacing: 5pt
+  col-spacing: 5pt,
 ) = {
-
   let preview-outer-padding = 5pt
   let preview-inner-padding = 12pt
 
@@ -84,56 +90,84 @@
       preview-width = size.width - code-width - col-spacing
     }
 
-    let available-preview-width = preview-width - 2 * (preview-outer-padding + preview-inner-padding)
+    let available-preview-width = (
+      preview-width - 2 * (preview-outer-padding + preview-inner-padding)
+    )
 
     let preview-size
     let scale-preview = scale-preview
 
     if scale-preview == auto {
       preview-size = measure(preview)
-      assert(preview-size.width != 0pt, message: "The code example has a relative width. Please set `scale-preview` to a fixed ratio, e.g., `100%`")
-      scale-preview = calc.min(1, available-preview-width / preview-size.width) * 100%
+      assert(
+        preview-size.width != 0pt,
+        message: "The code example has a relative width. Please set `scale-preview` to a fixed ratio, e.g., `100%`",
+      )
+      scale-preview = (
+        calc.min(1, available-preview-width / preview-size.width) * 100%
+      )
     } else {
-      preview-size = measure(block(preview, width: available-preview-width / (scale-preview / 100%)))
+      preview-size = measure(block(
+        preview,
+        width: available-preview-width / (scale-preview / 100%),
+      ))
     }
 
     set par(hanging-indent: 0pt)
 
-    let arrangement(width: 100%, height: auto) = block(width: width, inset: 0pt, stack(dir: dir, spacing: col-spacing,
-      code-block(
-        breakable: dir.axis() == "vertical",
-        width: code-width,
-        height: height,
-        inset: 5pt,
-        {
-          set text(size: .9em)
-          set raw(block: true)
-          code
-        }
-      ),
-      preview-block(
-        height: height, width: preview-width, 
-        inset: preview-outer-padding,
-        box(
-          width: 100%,
-          height: if height == auto {auto} else {height - 2*preview-outer-padding}, 
-          fill: white,
-          inset: preview-inner-padding,
+    let arrangement(width: 100%, height: auto) = block(
+      width: width,
+      inset: 0pt,
+      stack(
+        dir: dir,
+        spacing: col-spacing,
+        code-block(
+          breakable: dir.axis() == "vertical",
+          width: code-width,
+          height: height,
+          inset: 5pt,
+          {
+            set text(size: .9em)
+            set raw(block: true)
+            code
+          },
+        ),
+        preview-block(
+          height: height,
+          width: preview-width,
+          inset: preview-outer-padding,
           box(
-            inset: 0pt,
-            width: preview-size.width * (scale-preview / 100%), 
-            height: preview-size.height * (scale-preview / 100%), 
-            place(scale(
-              scale-preview, 
-              origin: top + left, 
-              block(preview, height: preview-size.height, width: preview-size.width)
-            ))
-          )
-        )
-      )
-    ))
-    let height = if dir.axis() == "vertical" { auto } 
-      else { measure(arrangement(width: size.width)).height }
+            width: 100%,
+            height: if height == auto {
+              auto
+            } else {
+              height - 2 * preview-outer-padding
+            },
+            fill: white,
+            inset: preview-inner-padding,
+            box(
+              inset: 0pt,
+              width: preview-size.width * (scale-preview / 100%),
+              height: preview-size.height * (scale-preview / 100%),
+              place(scale(
+                scale-preview,
+                origin: top + left,
+                block(
+                  preview,
+                  height: preview-size.height,
+                  width: preview-size.width,
+                ),
+              )),
+            ),
+          ),
+        ),
+      ),
+    )
+    let height = if dir.axis() == "vertical" {
+      auto
+    } else {
+      measure(arrangement(width: size.width)).height
+    }
     arrangement(height: height)
   })
 }
@@ -141,16 +175,13 @@
 
 #let scope = (
   thm-themes: thm-themes,
-  // thm-state: thm-state,
   thm-counter: thm-counter,
   thm-rules: thm-rules,
   thm: thm,
   proof: proof,
   proof-body-fmt: proof-body-fmt,
-  tag: tagger.tag,
   qedhere: qedhere,
-  // thm-display: thm-display,
-  // thm-restate: thm-restate,
+  restate: restate,
 )
 
 #let example = tidy.show-example.show-example.with(
@@ -165,7 +196,7 @@
     radius: 3pt,
     stroke: .5pt + luma(200),
     // breakable: false
-  )
+  ),
 )
 
 
@@ -175,10 +206,10 @@
   radius: 3pt,
   stroke: .5pt + luma(200),
   breakable: false,
-  code
+  code,
 )
 
-#let fn(fn, post: "()", module: "ctheorems") = {
+#let fn(fn, post: "()", module: "dtheorems") = {
   // link(label(module + "-" + fn + post), raw(lang: "typ", fn))
 }
 #let var = fn.with(post: "")

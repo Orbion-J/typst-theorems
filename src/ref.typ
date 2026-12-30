@@ -25,19 +25,25 @@
           f: v => v.info.name,
         )
         ref(r.target, supplement: none)
-      } else if r.supplement == [] {
-        show metadata: filter-metadata.with(
-          kind: "thm-number-ref",
-          f: v => context resolve-number(v.info.numbering, v.id),
-        )
-        ref(r.target, supplement: none)
       } else if r.supplement == [!!] {
         show metadata: filter-metadata.with(
           kind: "thm-number-ref",
           f: v => v.info.supplement,
         )
         ref(r.target, supplement: none)
-      } else if r.supplement == auto { // a bit hacky: is set to auto when figure.supplement is set to something (here it's always "thm")
+      } else if type(r.supplement) == content {
+        show metadata: filter-metadata.with(
+          kind: "thm-number-ref",
+          f: v => context resolve-number(v.info.numbering, v.id),
+        )
+        let ref = ref(r.target, supplement: none)
+        if r.supplement == [] {
+          ref
+        } else {
+          [#r.supplement~#ref]
+        }
+      } else if r.supplement == auto {
+        // a bit hacky: is set to auto when figure.supplement is set to something (here it's always "thm")
         show metadata: filter-metadata.with(kind: "thm-number-ref", f: v => {
           context (v.info.ref-fmt)(
             v.info,
@@ -63,7 +69,7 @@
   label,
   /// Customisation function.
   /// Takes 3 parameters (`supplement`, `number`, `name`) and outputs content.
-  /// -> function 
+  /// -> function
   ref-fmt: (supplement, number, name) => [#supplement~#number],
 ) = {
   let supplement = ref(label, supplement: [!!])
