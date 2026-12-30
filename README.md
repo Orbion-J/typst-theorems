@@ -1,13 +1,13 @@
-# ctheorems / typst-theorems
+# dtheorems / typst-theorems
 
 An implementation of numbered theorem environments in
 [typst](https://github.com/typst/typst).
-Available as [ctheorems](https://typst.app/universe/package/ctheorems) in the
+universe/package/ctheorems) in the
 official Typst [universe](https://typst.app/universe).
 Import with
 
 ```typst
-#import "@preview/ctheorems:2.0.0": *
+#import "@preview/dtheorems:1.0.0": *
 #show: thm-rules        // Must include!
 ```
 
@@ -39,7 +39,7 @@ Get acquainted with `ctheorems` by checking out the minimal example below!
 You can read the [manual](manual.pdf) for a full walkthrough of functionality
 offered by this module.
 
-![basic example](basic.png)
+![basic example](./ex/basic.png)
 
 ### Preamble
 ```typst

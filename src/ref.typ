@@ -72,10 +72,10 @@
   ref-fmt(supplement, number, name)
 }
 
-/// Remove the links of the reference.
-/// NOT WORKING
-#let no-link-ref(body) = {
-  // show ref: it => it.body
-  // show ref: r => repr(r)
-  body
-}
+// /// Remove the links of the reference.
+// /// NOT WORKING
+// #let no-link-ref(body) = {
+//   // show ref: it => it.body
+//   // show ref: r => repr(r)
+//   body
+// }

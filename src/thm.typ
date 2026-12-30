@@ -144,18 +144,14 @@
   defer: none,
   /// Formatting function controlling the appearance of the theorem
   /// environment, of type ```typc ..args -> content```.
-  /// Recognised arguments are:
-  /// - General information about the theorem, retrieved from the argements of @thm:
-  ///   `name`, `numbering`, `supplement`
-  ///   `counter`, `base`, `base-level` and `ref-fmt`
+  /// Arguments passed to it are:
+  /// - a dictionary `info` with general information about the theorem
+  ///   retrieved from the arguments of @thm. The keys are:
+  ///   `name`, `numbering`, `supplement`, `counter`, `base`, `base-level` and `ref-fmt`
   /// - The body of the theorem: `body`
   /// - The number of the theorem: `number`
-  ///   Should appear once and only once for the numbering to work well.
-  /// - Formatting functions:
-  ///   `name-fmt`, `title-fmt` and `body-fmt`
-  /// - A separator between title and body: `separator`
+  ///   /!\ Should appear once and only once for the numbering to work well.
   /// - The extra named arguments passed to @thm.
-  ///   For the default function, should be block arguments.
   /// Default is @thm-fmt-block.
   /// #example(
   /// ```
@@ -197,11 +193,13 @@
   /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> function
-  ref-fmt: default-ref-fmt,
+  ref-fmt: ref-fmt,
 ) = {
   let counter = if counter == auto {
     supplement
-  } else { counter }
+  } else {
+    counter
+  }
 
   let name = if name == auto {
     if args != none and args.pos().len() > 0 {
@@ -209,7 +207,9 @@
     } else {
       none
     }
-  } else { name }
+  } else {
+    name
+  }
 
   // Bundled general information
   // Passed to the different metadata and to the fmt function
@@ -233,7 +233,9 @@
         info: thm-info,
       ))
     }
-  } else { number }
+  } else {
+    number
+  }
 
   let numbering = if numbering == none {
     none
@@ -245,7 +247,7 @@
     ))
   }
 
-  let body = fmt(body: body, number: number, ..thm-info, ..args.named())
+  let body = fmt(body: body, number: number, info: thm-info, ..args.named())
 
   let fig = figure(
     kind: "thm",
@@ -267,7 +269,7 @@
 #let restate(
   /// Label pointing to the theorem to restate.
   /// -> label
-  label
+  label,
 ) = {
   show metadata: filter-metadata.with(kind: "thm-number-new", f: v => {
     metadata((kind: "thm-number-restate", info: v.info, label: label))

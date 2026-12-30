@@ -1,5 +1,5 @@
 #import "ref.typ": *
-#import "thm.typ": *
+#import "counter.typ": *
 #import "proof.typ": *
 
 #let resolve-numbers(body) = {
@@ -67,7 +67,7 @@
 
   show ref: show-ref
 
-  show: show-qed.with(qed-symbol: qed-symbol)
+  show: show-qed.with(qed: qed-symbol)
 
   body
 }

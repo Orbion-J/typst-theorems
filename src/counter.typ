@@ -5,6 +5,8 @@
 /// -> state
 #let thm-counters = state("thm-counters", (all: ()))
 
+#let qed-here-counter = state("qed-here-counter", 0)
+
 #let _heading-counter = counter(heading)
 
 /// Update theorem counter
@@ -25,6 +27,10 @@
     }
     x
   })
+}
+
+#let qed-here-counter-next() = {
+  qed-here-counter.update(x => x+1)
 }
 
 /// Get theorem counter.

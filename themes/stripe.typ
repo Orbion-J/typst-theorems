@@ -1,4 +1,4 @@
-#import "../src/thms.typ": proof-body-fmt, thm, thm-fmt-block
+#import "../src/core.typ": proof-body-fmt, thm, thm-fmt-block
 
 /// Set of theorem environments, with stripes
 

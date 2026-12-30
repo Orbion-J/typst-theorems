@@ -1,4 +1,4 @@
-#import "../src/thms.typ": proof-body-fmt, thm
+#import "../src/core.typ": proof-body-fmt, thm
 
 /// Set of theorem environments, styled in the manner of `amsthm`.
 

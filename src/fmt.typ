@@ -23,19 +23,22 @@
 ///
 /// -> content
 #let thm-fmt-block(
-  /// Theorem information.
+  /// Theorem information. A dictionary with the following keys
+  /// - name
+  /// - numbering
+  /// - supplement
+  /// - ref-fmt
+  /// - counter
+  /// - base
+  /// - base-level
   /// See @thm.fmt for details.
-  name: none,
-  numbering: none,
-  supplement: none,
-  ref-fmt: none,
-  counter: none,
-  base: none,
-  base-level: none,
+  info: (:),
   /// Body of the theorem.
   /// -> content
   body: none,
   /// Number of the theorem.
+  /// Should be used once and only once for the numbering to work correctly.
+  /// To display more than once the theorem number, one can use a reference with the % option. See @show-ref.
   /// -> content
   number: none,
   /// Formatting for the environment name.
@@ -53,11 +56,13 @@
   /// Named arguments for the block.
   ..block-args,
 ) = {
-  if name != none {
-    name = [ #name-fmt(name)]
+  let name = if info.name != none {
+    [ #name-fmt(info.name)]
+  } else {
+    none
   }
 
-  let title = supplement
+  let title = info.supplement
   if number != none {
     title += [ #number]
   }
@@ -71,7 +76,7 @@
 }
 
 /// Default reference formatting function.
-#let default-ref-fmt(
+#let ref-fmt(
   /// Theorem information.
   /// See @thm.fmt for details.
   /// -> dictionary

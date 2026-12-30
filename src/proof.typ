@@ -1,5 +1,6 @@
 #import "fmt.typ": *
 #import "thm.typ": *
+#import "utils.typ": *
 
 /// Various metadata objects that are resolved to the qed symbol given to @thm-rules.
 /// - The bare qed symbol.
@@ -32,10 +33,11 @@
 /// mode: "markup",
 /// scope: (thm-rules: thm-rules-2)
 /// )
-#let qedhere-noflush = [#metadata("thm-qed-here") #metadata("thm-qed-symbol")]
+#let qedhere-noflush = [#metadata("thm-qed-here")]
 #let qedhere = [#h(1fr) #qedhere-noflush]
 
-#let qed-flushed = [#h(1fr) #qed-symbol]
+#let qed-symbol-flushed = [#h(1fr) #qed-symbol]
+
 #let has-qedhere(it) = (
   query(
     metadata.where(value: "thm-qed-here").within(it.location()),
@@ -124,30 +126,58 @@
     if has-qedhere(fig) {
       none
     } else {
-      qed-flushed
+      qed-symbol-flushed
     }
   }
   it
 }
 
+// Counter for qed-here pins id
+#let qed-here-counter = state("qed-here-counter", 0)
+#let qed-here-counter-next() = {
+  qed-here-counter.update(x => x + 1)
+}
+
 // Show rule for the qed symbol
-#let show-qed(qed-symbol: $qed$, it) = {
+#let show-qed(qed: $qed$, it) = {
   show math.equation.where(block: true): it => {
     // In a block equation, extract the qed symbol from the equation and place it in the parent so that it can be flushed properly
     if has-qedhere(it) {
+      // let eq-no-qed = {
+      //   show metadata.where(value: "thm-qed-symbol"): none
+      //   it
+      // }
+      // if it.numbering != none {
+      //   [#eq-no-qed #qed-flushed]
+      // } else {
+      //   [#eq-no-qed #place(qed-flushed, dy:-1em)]
+      // }
+      let id = qed-here-counter.get()
+      let pinid-here = "thm-qed-pin-here-" + str(id)
+      let pinid-y = "thm-qed-pin-y-" + str(id)
       let eq-no-qed = {
-        show metadata.where(value: "thm-qed-symbol"): none
+        show metadata.where(value: "thm-qed-here"): {
+          pin(pinid-here)
+          qed-here-counter-next()
+        }
         it
       }
-      [#place(qed-flushed) #eq-no-qed]
+      [#hide(place[#h(1fr) #pin(pinid-y) #qed])
+        #pinit(pinid-here, pinid-y, callback: (
+          h,
+          y,
+        ) => place(
+          dy: h.y - y.y,
+          qed-symbol-flushed,
+        )) #eq-no-qed]
     } else {
       it
     }
   }
 
-  show metadata.where(value: "thm-qed-symbol"): qed-symbol
+  show metadata.where(value: "thm-qed-symbol"): qed
 
-  // show metadata.where(value: "thm-qed-here"): none
+  show metadata.where(value: "thm-qed-here"): qed
 
   it
 }
