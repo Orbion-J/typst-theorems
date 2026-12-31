@@ -18,7 +18,6 @@
 /// ]
 /// ```,
 /// mode: "markup",
-/// scope: (thm-rules: thm-rules-2)
 /// )
 ///
 /// -> content
@@ -32,13 +31,14 @@
   /// - base
   /// - base-level
   /// See @thm.fmt for details.
+  /// -> dictionary
   info: (:),
   /// Body of the theorem.
   /// -> content
   body: none,
   /// Number of the theorem.
   /// Should be used once and only once for the numbering to work correctly.
-  /// To display more than once the theorem number, one can use a reference with the % option. See @show-ref.
+  /// To display more than once the theorem number, one can use a reference with the [] supplement.
   /// -> content
   number: none,
   /// Formatting for the environment name.
@@ -80,8 +80,8 @@
   /// Theorem information.
   /// See @thm.fmt for details.
   /// -> dictionary
-  info,
+  info: (:),
   /// Number of the theorem.
   /// -> content
-  number,
+  number: none,
 ) = [#info.supplement~#number]

@@ -7,14 +7,16 @@
   set page(paper: "a4", margin: 1in, numbering: "1", number-align: center)
   set document(author: author, title: title)
   set text(font: "Libertinus Serif", lang: "en")
-  set heading(numbering: "1.")
+  set heading(numbering: "1.1")
+  show heading.where(level: 4): set heading(numbering: none)
+  show heading.where(level: 5): set heading(numbering: none)
+  show heading.where(level: 6): set heading(numbering: none)
+  show heading.where(level: 7): set heading(numbering: none)
   set par(justify: true)
   set list(marker: ([•], [--]), indent: 1em)
   show heading.where(level: 1): it => pad(bottom: 0.5em, it)
   show heading.where(level: 2): it => pad(bottom: 0.5em, it)
-  // show link: it => underline(text(fill: blue, it))
   show link: it => text(blue, it)
-  // show raw: set text(font: "Cascadia Code")
 
   block(below: 1.5em, text(weight: 500, 2.7em, title))
 
@@ -28,14 +30,6 @@
 
   body
 }
-
-#let appendix(body) = {
-  set heading(numbering: "A.1.", supplement: [Appendix])
-  counter(heading).update(0)
-  body
-}
-
-
 
 #let LATEX = box({
   set text(font: "New Computer Modern")
@@ -64,7 +58,6 @@
 })
 
 
-
 #let layout-example(
   code,
   preview,
@@ -75,103 +68,13 @@
   preview-block: block,
   col-spacing: 5pt,
 ) = {
-  let preview-outer-padding = 5pt
-  let preview-inner-padding = 12pt
-
-  layout(size => context {
-    let code-width
-    let preview-width
-
-    if dir.axis() == "vertical" {
-      code-width = size.width
-      preview-width = size.width
-    } else {
-      code-width = ratio / (ratio + 1) * size.width - 0.5 * col-spacing
-      preview-width = size.width - code-width - col-spacing
-    }
-
-    let available-preview-width = (
-      preview-width - 2 * (preview-outer-padding + preview-inner-padding)
-    )
-
-    let preview-size
-    let scale-preview = scale-preview
-
-    if scale-preview == auto {
-      preview-size = measure(preview)
-      assert(
-        preview-size.width != 0pt,
-        message: "The code example has a relative width. Please set `scale-preview` to a fixed ratio, e.g., `100%`",
-      )
-      scale-preview = (
-        calc.min(1, available-preview-width / preview-size.width) * 100%
-      )
-    } else {
-      preview-size = measure(block(
-        preview,
-        width: available-preview-width / (scale-preview / 100%),
-      ))
-    }
-
-    set par(hanging-indent: 0pt)
-
-    let arrangement(width: 100%, height: auto) = block(
-      width: width,
-      inset: 0pt,
-      stack(
-        dir: dir,
-        spacing: col-spacing,
-        code-block(
-          breakable: dir.axis() == "vertical",
-          width: code-width,
-          height: height,
-          inset: 5pt,
-          {
-            set text(size: .9em)
-            set raw(block: true)
-            code
-          },
-        ),
-        preview-block(
-          height: height,
-          width: preview-width,
-          inset: preview-outer-padding,
-          box(
-            width: 100%,
-            height: if height == auto {
-              auto
-            } else {
-              height - 2 * preview-outer-padding
-            },
-            fill: white,
-            inset: preview-inner-padding,
-            box(
-              inset: 0pt,
-              width: preview-size.width * (scale-preview / 100%),
-              height: preview-size.height * (scale-preview / 100%),
-              place(scale(
-                scale-preview,
-                origin: top + left,
-                block(
-                  preview,
-                  height: preview-size.height,
-                  width: preview-size.width,
-                ),
-              )),
-            ),
-          ),
-        ),
-      ),
-    )
-    let height = if dir.axis() == "vertical" {
-      auto
-    } else {
-      measure(arrangement(width: size.width)).height
-    }
-    arrangement(height: height)
-  })
+  grid(
+    columns: (1fr, 1fr),
+    gutter: 0.5em,
+    inset: 0.5em,
+    grid.cell(fill: silver, code), grid.cell(stroke: 1pt + silver, preview),
+  )
 }
-
 
 #let scope = (
   thm-themes: thm-themes,
@@ -182,10 +85,11 @@
   proof-body-fmt: proof-body-fmt,
   qedhere: qedhere,
   restate: restate,
+  thm-fmt-block: thm-fmt-block,
+  qedhere-noflush: qedhere-noflush,
 )
 
-#let example = tidy.show-example.show-example.with(
-  scope: scope,
+#let show-example = tidy.show-example.show-example.with(
   scale-preview: 100%,
   layout: layout-example,
   preview-block: block.with(
@@ -199,7 +103,7 @@
   ),
 )
 
-
+#let example = show-example.with(scope: scope)
 #let example-code(code) = block(
   width: 100%,
   inset: 5pt,
@@ -209,7 +113,35 @@
   code,
 )
 
+#let mk-module(path) = tidy.parse-module(
+  read(path),
+  name: "dtheorems",
+  enable-curried-functions: false,
+  preamble: "#set heading(outlined: false);",
+  scope: scope,
+)
+#let show-module(module) = tidy.show-module(
+  module,
+  style: (
+    show-outline: tidy.styles.default.show-outline,
+    show-type: tidy.styles.default.show-type,
+    show-function: tidy.styles.default.show-function,
+    show-parameter-list: tidy.styles.default.show-parameter-list,
+    show-parameter-block: tidy.styles.default.show-parameter-block,
+    show-reference: tidy.styles.default.show-reference,
+    show-variable: tidy.styles.default.show-variable,
+    show-example: show-example,
+  ),
+  sort-functions: none,
+  show-outline: true,
+  first-heading-level: 2,
+  show-module-name: false,
+  break-param-descriptions: true,
+)
+
+
+
 #let fn(fn, post: "()", module: "dtheorems") = {
-  // link(label(module + "-" + fn + post), raw(lang: "typ", fn))
+  link(label(module + "-" + fn + post), raw(lang: "typ", fn))
 }
 #let var = fn.with(post: "")

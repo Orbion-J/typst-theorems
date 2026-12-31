@@ -1,4 +1,4 @@
-#import "@preview/tidy:0.4.2"
+#import "@preview/tidy:0.4.3"
 #import "manual-template.typ": *
 
 #show: thm-rules
@@ -8,37 +8,29 @@
   url: "https://github.com/Orbion-J/typst-theorems",
 )
 
+This package provides functions that help create numbered theorem
+environments, taking heavy inspiration from the #LATEX packages `amsthm`,
+`thmtools`, `apxproof`.
 
-#grid(
-  columns: (1fr, 1fr),
-  gutter: 1.5em,
-)[
-  #outline(indent: 2em, target: heading.where(numbering: "1."))
-  #v(0.7em)
-  #outline(indent: 2em, target: heading.where(numbering: "A.1."), title: none)
-][
-  This package provides functions that help create numbered theorem
-  environments, taking heavy inspiration from the #LATEX packages `amsthm`,
-  `thmtools`, `apxproof`.
+This package is a fork from sahasatvik's #link("https://github.com/sahasatvik/typst-theorems")[cTheorems]. It is designed to be more reliable and performant while keeping he API almost the same. See @comparison-ct for more details on how they compare.
 
-  This package is a fork from Sahasatvik's #link("https://github.com/sahasatvik/typst-theorems")[cTheorems].
+A _theorem environment_ combines content with automatically updated
+_numbering_ information.
+Theorem environments can
+- share the same counter (_Theorems_ and _Lemmas_ often do so)
+- have their counters attached to headings or other environments
+  (_Corollaries_ are often numbered based upon the parent _Theorem_)
+- be ```typ <label>```-ed and ```typ @reference```-d
+- be restated or deferred to appear later in the document.
 
-  A _theorem environment_ combines content with automatically updated
-  _numbering_ information.
-  Theorem environments can
-  - share the same counter (_Theorems_ and _Lemmas_ often do so)
-  - have their counters attached to headings or other environments
-    (_Corollaries_ are often numbered based upon the parent _Theorem_)
-  - be ```typ <label>```-ed and ```typ @reference```-d
-  - be restated or deferred to appear later in the document.
+This package also introduces a few miscellaneous features related to
+mathematical writing.
+- Proof environments, with _QED_ symbols.
+- Predefined sets of commonly used theorem environments, and a few themes.
 
-  This package also introduces a few miscellaneous features related to
-  mathematical writing.
-  - Proof environments, with _QED_ symbols.
-  - Predefined sets of commonly used theorem environments, and a few themes.
-]
+#outline(indent: 2em, depth: 3, target: heading.where(numbering: "1.1"))
 
-
+#pagebreak()
 = Setup
 
 #example-code(
@@ -69,7 +61,7 @@ See @thm-themes-ams for more details.
 #example(
   dir: ltr,
   ```
-  <<<#import "@local/dtheorems:0.1.0": *
+  <<<#import "@preview/dtheorems:0.1.0": *
   #import thm-themes.ams: *
   #show: thm-rules.with(
     qed-symbol: $square$
@@ -132,7 +124,6 @@ See @thm-themes-ams for more details.
   #theorem[Euclid][
     There are infinitely many primes.
   ] <euclid>
-    #context thm-counter.thm-counters.get()
   ```,
 )
 
@@ -261,7 +252,7 @@ If your proof ends in a block equation, or a list/enum, you can place
 
 Theorem environments can be restated, or deferred to later in the document by
 setting #var("thm.defer") as in the example in
-@chained-numbering, then calling #fn("thm-restate").
+@chained-numbering, then calling #fn("restate").
 
 This is often useful for pushing content to the appendix.
 #example(
@@ -285,32 +276,52 @@ The default theorem formatting function, #fn("thm-fmt-block") helps with basic
 customization of the theorem title and body, along with the surrounding block.
 
 #example(
-```
->>>#let theorem = thm.with(supplement: "Theorem", base-level: 1)
-#let theorem-standout = theorem.with(
-  stroke: 1pt + green,
-  fill: green.lighten(95%),
-  outset: 0.7em,
-  spacing: 1.5em
-) // All four arguments are passed to `block`
+  ```
+  >>>#let theorem = thm.with(supplement: "Theorem", base-level: 1)
+  #let theorem-standout = theorem.with(
+    stroke: 1pt + green,
+    fill: green.lighten(95%),
+    outset: 0.2em,
+    inset: 0.3em,
+    spacing: 1.5em
+  ) // All four arguments are passed to `block`
 
-#theorem-standout(
-  title-fmt: x => smallcaps(strong(x))
-)[
-  There are infinitely many composite numbers.
-]
-```
+  #theorem-standout(
+    title-fmt: x => smallcaps(strong(x))
+  )[
+    There are infinitely many composite numbers.
+  ]
+  ```,
 )
 
 See #var("thm.fmt") for more information on how to write your own custom
 formatting function.
 
+= Comparison with cTheorems <comparison-ct>
+
+The API of dTheorems is designed to be as compatible with cTheorems as possible. There is still a few discrepancies. Here are the main ones.
+
+- There is no tag in dTheorems.
+- Deferring and restating works somewhat differently. See #fn("restate"), #var("thm.defer").
+  - Theorems are restated one by one, using labels.
+  - All theorems can be restated.
+  - The restates should always happen _after_ the actual theorem in the document.
+  - To defer a theorem, one should provide a label in order to restate it later.
+- The qed symbol management is more powerful and qedhere works with numbered equations. See #var("qedhere").
+- In formatting functions, instead of the `thm` argument, dTheorems uses a dictionary named `info` which contains less data. `block-args` are not packaged in a dictionary. See #var("thm.fmt"), #fn("thm-fmt-block"), #var("thm.ref-fmt"), #fn("ref-fmt").
+
+This list doesn't pretend to be exhaustive. Please be careful if you migrate and report any issue.
+
+= Dependencies
+
+- #link("https://typst.app/universe/package/pinit")[`pinit` v0.2.2]
+- #link("https://typst.app/universe/package/tidy")[`tidy` v0.4.3]
 
 = Acknowledgements
 
-Thanks to #link("https://github.com/sahasatvik")[Sahasatvik] for creating cTheorems.
+Thanks to #link("https://github.com/sahasatvik")[sahasatvik] for creating cTheorems.
 
-Thanks to the following people for their contributions to cTheorems and in the end to dTheorems.
+Thanks to the following people for their contribution to cTheorems.
 - #link("https://github.com/MJHutchinson")[MJHutchinson] for suggesting and
   implementing the `base-level` and `base: none` features,
 - #link("https://github.com/rmolinari")[rmolinari] for suggesting and
@@ -326,94 +337,40 @@ Thanks to the following people for their contributions to cTheorems and in the e
 
 
 #pagebreak()
-#show: appendix
+
 #set page(margin: 0.7in)
 
 
 = Function documentation
 
+#let thm = mk-module("../src/thm.typ")
+#let proof = mk-module("../src/proof.typ")
+#let fmt = mk-module("../src/fmt.typ")
+#let ref = mk-module("../src/ref.typ")
+#let thm-counter = mk-module("../src/counter.typ")
+#let thm-rules = mk-module("../src/thm-rules.typ")
 
-#counter(heading).update((1, 0))
-#set heading(numbering: none, outlined: false)
+== Show rule
 
-#heading(level: 2, outlined: true, numbering: "A.1.")[dtheorems]
+#show-module(thm-rules)
 
-#let dtheorems = tidy.parse-module(
-  read("../src/core.typ"),
-  name: "dtheorems",
-  enable-curried-functions: false,
-  preamble: "#set heading(outlined: false);",
-  scope: (
-    thm-rules-1: (..args, doc) => {
-      counter(heading).update(0)
-      thm-stored.update(())
-      thm-counters.update((:))
-      thm-rules(
-        ..args.named(),
-        doc,
-      )
-    },
-    thm-rules-2: (..args, doc) => {
-      thm-rules(
-        ..args.named(),
-        doc,
-      )
-    },
-    thm: thm,
-    thm-fmt-block: thm-fmt-block,
-    proof: proof,
-    proof-body-fmt: proof-body-fmt,
-    qedhere: qedhere,
-    restate: restate,
-  ),
-)
+== Writing theorems
 
+#show-module(thm)
 
-#tidy.show-module(
-  dtheorems,
-  style: (
-    show-outline: tidy.styles.default.show-outline,
-    show-type: tidy.styles.default.show-type,
-    show-function: tidy.styles.default.show-function,
-    show-parameter-list: tidy.styles.default.show-parameter-list,
-    show-parameter-block: tidy.styles.default.show-parameter-block,
-    show-reference: tidy.styles.default.show-reference,
-    show-variable: tidy.styles.default.show-variable,
-    show-example: tidy.show-example.show-example.with(
-      scale-preview: 100%,
-      layout: layout-example,
-      preview-block: block.with(
-        radius: 3pt,
-        fill: rgb("#e4e5ea"),
-      ),
-      code-block: block.with(
-        radius: 3pt,
-        stroke: .5pt + luma(200),
-        breakable: false,
-      ),
-    ),
-  ),
-  sort-functions: f => {
-    (
-      "thm",
-      "restate",
-      "proof",
-      "thm-rules",
-      "thm-fmt-block",
-      "proof-body-fmt",
-    ).position(
-      x => (f.name == x),
-    )
-  },
-  show-outline: true,
-  first-heading-level: 2,
-  show-module-name: false,
-  break-param-descriptions: true,
-)
+== Writing proofs
 
+#show-module(proof)
 
-#counter(heading).update((1, 2))
-#heading(level: 2, outlined: true, numbering: "A.1.")[thm-counter]
+== Default formatting
+
+#show-module(fmt)
+
+== References
+
+#show-module(ref)
+
+== Counters: `thm-counter`
 
 Exposes methods for manipulating counters used by theorem environments.
 Import all functions using
@@ -423,57 +380,14 @@ Import all functions using
   ```,
 )
 
-#let thm-counter = tidy.parse-module(
-  read("../src/counter.typ"),
-  name: "dtheorems",
-  enable-curried-functions: false,
-  preamble: "#set heading(outlined: false);",
-)
-
-
-// #tidy.show-module(
-//   thm-counter,
-//   style: (
-//     show-outline: tidy.styles.default.show-outline,
-//     show-type: tidy.styles.default.show-type,
-//     show-function: tidy.styles.default.show-function,
-//     show-parameter-list: tidy.styles.default.show-parameter-list,
-//     show-parameter-block: tidy.styles.default.show-parameter-block,
-//     show-reference: tidy.styles.default.show-reference,
-//     show-variable: tidy.styles.default.show-variable,
-//     show-example: tidy.show-example.show-example.with(
-//       scale-preview: 100%,
-//       layout: layout-example,
-//       preview-block: block.with(
-//         radius: 3pt,
-//         fill: rgb("#e4e5ea"),
-//       ),
-//       code-block: block.with(
-//         radius: 3pt,
-//         stroke: .5pt + luma(200),
-//         breakable: false
-//       )
-//     ),
-//   ),
-//   show-outline: true,
-//   first-heading-level: 2,
-//   show-module-name: false,
-//   break-param-descriptions: true,
-// )
+#show-module(thm-counter)
 
 
 #pagebreak()
 
+= Themes
 
-#counter(heading).update((1, 0))
-#heading(level: 1, outlined: true, numbering: "A.1.")[Themes]
-
-#counter(heading).update((2, 0))
-#heading(
-  level: 2,
-  outlined: true,
-  numbering: "A.1.",
-)[thm-themes.ams] <thm-themes-ams>
+== thm-themes.ams <thm-themes-ams>
 
 This theme defines the following versions of #fn("thm") in the AMS style.
 - `thm` in the `plain` style, intended for theorems, lemmas, corollaries,
@@ -500,7 +414,7 @@ These styles have been used to provide the following environments.
   #import thm-themes.ams: *
   #show: thm-rules
 
-  #set heading(numbering: "1.")
+  #set heading(numbering: none)
 
   = Convergence in Probability
 
@@ -530,48 +444,11 @@ These styles have been used to provide the following environments.
   ```,
 )
 
-#let ams = tidy.parse-module(
-  read("../themes/ams.typ"),
-  name: "dtheorems",
-  enable-curried-functions: false,
-  preamble: "#set heading(outlined: false);",
-)
+#let ams = mk-module("../themes/ams.typ")
+#show-module(ams)
 
-#tidy.show-module(
-  ams,
-  style: (
-    show-outline: tidy.styles.default.show-outline,
-    show-type: tidy.styles.default.show-type,
-    show-function: tidy.styles.default.show-function,
-    show-parameter-list: tidy.styles.default.show-parameter-list,
-    show-parameter-block: tidy.styles.default.show-parameter-block,
-    show-reference: tidy.styles.default.show-reference,
-    show-variable: tidy.styles.default.show-variable,
-    show-example: tidy.show-example.show-example.with(
-      scale-preview: 100%,
-      layout: layout-example,
-      preview-block: block.with(
-        radius: 3pt,
-        fill: rgb("#e4e5ea"),
-      ),
-      code-block: block.with(
-        radius: 3pt,
-        stroke: .5pt + luma(200),
-        breakable: false
-      )
-    ),
-  ),
-  show-outline: false,
-  first-heading-level: 2,
-  show-module-name: false,
-  break-param-descriptions: true,
-)
-
-/*
 #pagebreak()
-
-#counter(heading).update((2, 1))
-#heading(level: 2, outlined: true, numbering: "A.1.")[thm-themes.stripe] <thm-themes-stripe>
+== thm-themes.stripe <thm-themes-stripe>
 
 
 This theme creates theorem styles and environments just like `thm-themes.ams`,
@@ -579,84 +456,102 @@ but with a formatting function #fn("thm-fmt-stripe") which produces colorful
 stripes on the left sides of theorems.
 
 #example(
-// dir: btt,
-```
->>>#counter(heading).update(0)
->>>#thm-counter.thm-counters.update(_ => (all:()))
-<<<#import "@preview/ctheorems:2.0.0": *
-#import thm-themes.stripe: *
-#show: thm-rules
+  // dir: btt,
+  ```
+  <<<#import "@preview/dtheorems:0.1.0": *
+  #import thm-themes.stripe: *
+  #show: thm-rules
 
-#set heading(numbering: "1.")
+  #set heading(numbering: none)
 
-= Convergence in Probability
+  = Convergence in Probability
 
-#definition[
-  We say that $\{X_n\}$ converges to $X$ in probability if for every $epsilon > 0$, $
-    PP(|X_n - X| > epsilon) -> 0
-  $ as $n -> oo$.
-]
-#remark[
-  This is denoted $X_n ->^p X$.
-]
+  #definition[
+    We say that $\{X_n\}$ converges to $X$ in probability if for every $epsilon > 0$, $
+      PP(|X_n - X| > epsilon) -> 0
+    $ as $n -> oo$.
+  ]
+  #remark[
+    This is denoted $X_n ->^p X$.
+  ]
 
-#example[
-  Let $EE[X_n] = 0$ and $EE[X_n^2] -> 0$.
-  Then, $X_n ->^p 0$.
-]
+  #example[
+    Let $EE[X_n] = 0$ and $EE[X_n^2] -> 0$.
+    Then, $X_n ->^p 0$.
+  ]
 
-#theorem[Weak Law of Large Numbers][
-  Let $\{X_n\}$ be i.i.d. with $EE[X_1] = mu$, $EE[X_1^2] < oo$. Then $
-    1/n sum_(i = 1)^n X_i ->^p mu.
-  $
-]
+  #theorem[Weak Law of Large Numbers][
+    Let $\{X_n\}$ be i.i.d. with $EE[X_1] = mu$, $EE[X_1^2] < oo$. Then $
+      1/n sum_(i = 1)^n X_i ->^p mu.
+    $
+  ]
 
-#proof[
-  #lorem(14)
-]
+  #proof[
+    #lorem(14)
+  ]
 
-// Customize stripe
-#theorem(stripe: 2pt + red)[Strong Law of Large Numbers][
-  Let $\{X_n\}$ be i.i.d. with finite $EE[X_1] = mu$. Then $
-    1/n sum_(i = 1)^n X_i ->^"a.s." mu.
-  $
-]
-```
+  // Customize stripe
+  #theorem(stripe: 2pt + red)[Strong Law of Large Numbers][
+    Let $\{X_n\}$ be i.i.d. with finite $EE[X_1] = mu$. Then $
+      1/n sum_(i = 1)^n X_i -->^"a.s." mu.
+    $
+  ]
+  ```,
 )
 
-#let stripe = tidy.parse-module(
-  read("../themes/stripe.typ"),
-  name: "ctheorems",
-  enable-curried-functions: false,
-  preamble: "#set heading(outlined: false);",
+#let stripe = mk-module("../themes/stripe.typ")
+#show-module(stripe)
+
+
+#pagebreak()
+== thm-themes.simple-boxes <thm-themes-simple-boxes>
+
+This theme creates theorem styles and environments with no numbering and in colored boxes,
+suitable for presentations, e.g. together with Touying.
+
+#example(
+  // dir: btt,
+  ```
+  <<<#import "@preview/dtheorems:0.1.0": *
+  #import thm-themes.simple-boxes: *
+  #show: thm-rules
+
+  #set heading(numbering: none)
+
+  = Convergence in Probability
+
+  #definition[
+    We say that $\{X_n\}$ converges to $X$ in probability if for every $epsilon > 0$, $
+      PP(|X_n - X| > epsilon) -> 0
+    $ as $n -> oo$.
+  ]
+  #remark[
+    This is denoted $X_n ->^p X$.
+  ]
+
+  #example[
+    Let $EE[X_n] = 0$ and $EE[X_n^2] -> 0$.
+    Then, $X_n ->^p 0$.
+  ]
+
+  #theorem[Weak Law of Large Numbers][
+    Let $\{X_n\}$ be i.i.d. with $EE[X_1] = mu$, $EE[X_1^2] < oo$. Then $
+      1/n sum_(i = 1)^n X_i ->^p mu.
+    $
+  ]
+
+  #proof[
+    #lorem(14)
+  ]
+
+  // Customize color
+  #theorem(fill: red)[Strong Law of Large Numbers][
+    Let $\{X_n\}$ be i.i.d. with finite $EE[X_1] = mu$. Then $
+      1/n sum_(i = 1)^n X_i -->^"a.s." mu.
+    $
+  ]
+  ```,
 )
 
-#tidy.show-module(
-  stripe,
-  style: (
-    show-outline: tidy.styles.default.show-outline,
-    show-type: tidy.styles.default.show-type,
-    show-function: tidy.styles.default.show-function,
-    show-parameter-list: tidy.styles.default.show-parameter-list,
-    show-parameter-block: tidy.styles.default.show-parameter-block,
-    show-reference: tidy.styles.default.show-reference,
-    show-variable: tidy.styles.default.show-variable,
-    show-example: tidy.show-example.show-example.with(
-      scale-preview: 100%,
-      layout: layout-example,
-      preview-block: block.with(
-        radius: 3pt,
-        fill: rgb("#e4e5ea"),
-      ),
-      code-block: block.with(
-        radius: 3pt,
-        stroke: .5pt + luma(200),
-        breakable: false
-      )
-    ),
-  ),
-  show-outline: false,
-  first-heading-level: 2,
-  show-module-name: false,
-  break-param-descriptions: true,
-)
+#let simple-boxes = mk-module("../themes/simple-boxes.typ")
+#show-module(simple-boxes)

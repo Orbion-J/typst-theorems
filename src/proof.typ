@@ -2,15 +2,16 @@
 #import "thm.typ": *
 #import "utils.typ": *
 
-/// Various metadata objects that are resolved to the qed symbol given to @thm-rules.
-/// - The bare qed symbol.
+/// The qed symbol used in the document. Can be customized using @thm-rules.
 #let qed-symbol = metadata("thm-qed-symbol")
-/// - The defaut position for a qed symbol.
-///   Is only displayed in a theorem block where there is no `qedhere`.
-///   Can be used in the proof formatter function.
+/// The same symbol, flushed to the right.
+#let qed-symbol-flushed = [#h(1fr) #qed-symbol]
+/// The defaut position for a qed symbol.
+/// Is only displayed in a theorem block where there is no `qedhere`.
+/// Can be used in the proof formatter function.
 #let qed-default = metadata("thm-qed-default")
-/// - The qed symbol is displayed here and no at the defaut position `qed-default`.
-///   `qedhere` is flushed`. `qedhere-noflush` is a non-flushed variant.
+/// The qed symbol is displayed here and no at the defaut position `qed-default`.
+/// `qedhere` is flushed. `qedhere-noflush` is a non-flushed variant.
 /// #example(```
 /// >>> #show: thm-rules
 /// #proof[
@@ -20,7 +21,7 @@
 ///
 /// #proof[
 ///   + #lorem(4)
-///   + #lorem(5) #qedhere
+///   + #lorem(5) #qedhere-noflush
 /// ]
 ///
 /// #proof[
@@ -31,12 +32,10 @@
 /// ]
 /// ```,
 /// mode: "markup",
-/// scope: (thm-rules: thm-rules-2)
 /// )
 #let qedhere-noflush = [#metadata("thm-qed-here")]
+/// See @qedhere-noflush.
 #let qedhere = [#h(1fr) #qedhere-noflush]
-
-#let qed-symbol-flushed = [#h(1fr) #qed-symbol]
 
 #let has-qedhere(it) = (
   query(
@@ -61,7 +60,6 @@
 /// ]
 /// ```,
 /// mode: "markup",
-/// scope: (thm-rules: thm-rules-2)
 /// )
 ///
 /// -> content
@@ -104,7 +102,6 @@
 /// ]
 /// ```,
 /// mode: "markup",
-/// scope: (thm-rules: thm-rules-2)
 /// )
 ///
 /// -> function

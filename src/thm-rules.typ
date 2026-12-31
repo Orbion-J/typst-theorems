@@ -37,7 +37,7 @@
 #let thm-rules(
   body,
   /// Symbol displayed at the end of proofs.
-  /// See @proofs, @qedhere
+  /// See @qedhere.
   /// Use as
   /// #example(```
   /// #show: thm-rules.with(
@@ -51,7 +51,6 @@
   ///
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> content
   qed-symbol: $qed$,

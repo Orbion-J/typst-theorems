@@ -15,12 +15,11 @@
 /// ]
 /// ```,
 /// mode: "markup",
-/// scope: (thm-rules: thm-rules-1)
 /// )
 /// -> figure
 #let thm(
   /// Extra arguments.
-  /// Unnamed argument: see @thm.name.
+  /// Positional argument: see @thm.name.
   /// Named argument: arguments passed to @thm.fmt.
   /// -> arguments
   ..args,
@@ -31,7 +30,6 @@
   /// -> str | content
   supplement: "Theorem",
   /// Environment counter name.
-  /// Default is `"Theorem"`
   /// If ```typc auto```, defaults to @thm.supplement.
   /// #example(
   /// ```
@@ -45,13 +43,12 @@
   /// ]
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> str | auto
   counter: auto,
   /// Base counter name, whose numbering prefixes the theorem environment
   /// numbering.
-  /// If ```typc "heading"```, use the heading counter. (Default)
+  /// If ```typc "heading"```, use the heading counter.
   /// If ```typc none```, the theorem environment maintains a global count with no
   /// prefix.
   /// #example(
@@ -62,7 +59,6 @@
   /// ]
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> str | none
   base: "heading",
@@ -82,7 +78,6 @@
   /// ]
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> int | none
   base-level: none,
@@ -100,7 +95,6 @@
   /// ]
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> content
   name: auto,
@@ -117,12 +111,10 @@
   /// Recall @d-dag.
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> content | auto | none
   number: auto,
   /// Theorem numbering style.
-  /// Default is `"1.1"`.
   /// If ```typc none```, numbering is suppressed.
   /// #example(
   /// ```
@@ -132,35 +124,33 @@
   /// ]
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> str | function | none
   numbering: "1.1",
   /// Label for being deferred to later, without appearing in the current position.
-  /// If ```typc none```, the theorem is not deferred. (Default)
+  /// If ```typc none```, the theorem is not deferred.
   /// If a label, the theorem is deferred and can be restated using this label.
   /// See @restate.
   /// -> label | none
   defer: none,
   /// Formatting function controlling the appearance of the theorem
-  /// environment, of type ```typc ..args -> content```.
-  /// Arguments passed to it are:
-  /// - a dictionary `info` with general information about the theorem
+  /// environment.
+  /// It has for (named) arguments:
+  /// - The body of the theorem: `body`.
+  /// - A dictionary `info` with general information about the theorem
   ///   retrieved from the arguments of @thm. The keys are:
-  ///   `name`, `numbering`, `supplement`, `counter`, `base`, `base-level` and `ref-fmt`
-  /// - The body of the theorem: `body`
-  /// - The number of the theorem: `number`
-  ///   /!\ Should appear once and only once for the numbering to work well.
+  ///   `name`, `numbering`, `supplement`, `counter`, `base`, `base-level` and `ref-fmt`.
+  /// - The number of the theorem: `number`.\
+  ///   #emoji.warning Should appear once and only once for the numbering to work well.
   /// - The extra named arguments passed to @thm.
-  /// Default is @thm-fmt-block.
   /// #example(
   /// ```
   /// >>>#show: thm-rules
   /// #let thm-color = thm.with(
   ///   base: none,
-  ///   fmt: (..args) => {
-  ///     let color = args.at("color", default: black)
-  ///     [*#args.supplement~#args.number.* #text(color, thm.body)]
+  ///   fmt: (color: black, ..args) => {
+  ///     [*#args.info.supplement~#args.number.*
+  ///     #text(color, args.body)]
   ///   }
   /// )
   ///
@@ -168,20 +158,19 @@
   /// #thm-color(color: blue)[#lorem(7)]
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> function
   fmt: thm-fmt-block,
-  /// Formatting function for references, with the same form as @thm.fmt.
-  /// The `thm` dictionary carries an additional `ref-supplement` key containing
-  /// the supplement used in the ```typ @cite[ref-supplement]``` call.
+  /// Formatting function for references.
+  /// It has for (named) arguments `info` and `number` as @thm.fmt.
   /// #example(
   /// ```
   /// >>>#show: thm-rules
   /// #let thm-ref-name = thm.with(
   ///   base: none,
-  ///   ref-fmt: (info, number) => {
-  ///     [#info.name~(#info.supplement~#number)]
+  ///   ref-fmt: (..args) => {
+  ///     [#args.info.name
+  ///     (#args.info.supplement~#args.number)]
   ///   },
   /// )
   ///
@@ -190,7 +179,6 @@
   /// By @gauss, ...
   /// ```,
   /// mode: "markup",
-  /// scope: (thm-rules: thm-rules-2)
   /// )
   /// -> function
   ref-fmt: ref-fmt,
@@ -223,28 +211,30 @@
     base-level: base-level,
   )
 
-  // metadata to compute the number
-  let number = if number == auto {
-    if numbering == none {
-      none
+  let (number, numbering) = {
+    if number == none {
+      (none, numbering)
+    } else if number == auto {
+      if numbering == none {
+        (none, none)
+      } else {
+        // metadata to compute the number
+        (
+          metadata((
+            kind: "thm-number-new",
+            info: thm-info,
+          )),
+          id => metadata((
+            kind: "thm-number-ref",
+            id: id,
+            info: thm-info,
+          )),
+        )
+      }
     } else {
-      metadata((
-        kind: "thm-number-new",
-        info: thm-info,
-      ))
+      // some user given content
+      (number, _ => number)
     }
-  } else {
-    number
-  }
-
-  let numbering = if numbering == none {
-    none
-  } else {
-    id => metadata((
-      kind: "thm-number-ref",
-      id: id,
-      info: thm-info,
-    ))
   }
 
   let body = fmt(body: body, number: number, info: thm-info, ..args.named())

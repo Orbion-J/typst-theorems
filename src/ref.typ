@@ -12,6 +12,7 @@
 /// - `@mylabel[!]` displays the name of the theorem (or nothing if there is none)
 /// - `@mylabel[!!]` displays the supplement of the theorem (e.g. `Theorem`)
 /// - `@mylabel[%]` displays the number of the theorem, wthout the supplement
+//
 #let show-ref = body => {
   show ref: r => {
     if (
@@ -46,8 +47,8 @@
         // a bit hacky: is set to auto when figure.supplement is set to something (here it's always "thm")
         show metadata: filter-metadata.with(kind: "thm-number-ref", f: v => {
           context (v.info.ref-fmt)(
-            v.info,
-            resolve-number(v.info.numbering, v.id),
+            info: v.info,
+            number: resolve-number(v.info.numbering, v.id),
           )
         })
         ref(r.target, supplement: none)
@@ -67,15 +68,17 @@
   /// Label of the reference.
   /// -> label
   label,
-  /// Customisation function.
-  /// Takes 3 parameters (`supplement`, `number`, `name`) and outputs content.
+  /// Formatting function for the reference. Takes 3 positional arguments:
+  /// - the supplement,
+  /// - the number,
+  /// - and the name.
   /// -> function
-  ref-fmt: (supplement, number, name) => [#supplement~#number],
+  fmt: (supplement, number, name) => [#supplement~#number],
 ) = {
   let supplement = ref(label, supplement: [!!])
   let number = ref(label, supplement: [])
   let name = ref(label, supplement: [!])
-  ref-fmt(supplement, number, name)
+  fmt(supplement, number, name)
 }
 
 // /// Remove the links of the reference.
