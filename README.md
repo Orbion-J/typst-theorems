@@ -98,11 +98,11 @@ offered by this module.
 #restate(<proof-markov>)
 ```
 
-= Dependencies
+## Dependencies
 
-- #link("https://typst.app/universe/package/pinit")[`pinit` v0.2.2]
-- #link("https://typst.app/universe/package/tidy")[`tidy` v0.4.3]
+- [`pinit` v0.2.2](https://typst.app/universe/package/pinit)
+- [`tidy` v0.4.3](https://typst.app/universe/package/tidy)
 
-= Acknowledgements
+## Acknowledgements
 
-Thanks to #link("https://github.com/sahasatvik")[sahasatvik] for creating cTheorems and thanks to everyone that contirbuted to it.
+Thanks to [sahasatvik](https://github.com/sahasatvik) for creating cTheorems and thanks to everyone that contirbuted to it.
