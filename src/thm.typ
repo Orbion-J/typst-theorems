@@ -19,8 +19,8 @@
 /// -> figure
 #let thm(
   /// Extra arguments.
-  /// Positional argument: see @thm.name.
-  /// Named argument: arguments passed to @thm.fmt.
+  /// Positional arguments: see @thm.name.
+  /// Named arguments: arguments passed to @thm.fmt.
   /// -> arguments
   ..args,
   /// Theorem body.

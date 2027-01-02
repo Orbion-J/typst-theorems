@@ -53,6 +53,28 @@ This lets you immediately use `theorem`, `proof`, `proposition`, `lemma`,
 `corollary`, `definition`, `example`, `remark`, `claim`.
 See @thm-themes-ams for more details.
 
+Other basic themes are also available, they are described in @themes. The user can also define their own custom theorem environments using the #fn("thm") function with some specific defaults.
+#example(
+  ```
+  #let mytheorem = thm.with(
+    base:none,
+    numbering: "α.",
+    title-fmt: smallcaps
+  )
+  #let myexample = thm.with(
+    counter:"Theorem",
+    base:none,
+    numbering: "i)",
+    supplement: "Example",
+    body-fmt: text.with(fill:green)
+  )
+
+  #mytheorem[Fundamental theorem of algebra][Every polynomial with real coefficients admits at least one complex root.]
+  #myexample[The imaginary unit $i$ is a root of the polynomial $X²+1$.]
+  ```
+)
+
+
 
 #pagebreak()
 
@@ -297,7 +319,11 @@ customization of the theorem title and body, along with the surrounding block.
 See #var("thm.fmt") for more information on how to write your own custom
 formatting function.
 
+#pagebreak()
+
 = Comparison with cTheorems <comparison-ct>
+
+== API
 
 The API of dTheorems is designed to be as compatible with cTheorems as possible. There is still a few discrepancies. Here are the main ones.
 
@@ -311,6 +337,12 @@ The API of dTheorems is designed to be as compatible with cTheorems as possible.
 - In formatting functions, instead of the `thm` argument, dTheorems uses a dictionary named `info` which contains less data. `block-args` are not packaged in a dictionary. See #var("thm.fmt"), #fn("thm-fmt-block"), #var("thm.ref-fmt"), #fn("ref-fmt").
 
 This list doesn't pretend to be exhaustive. Please be careful if you migrate and report any issue.
+
+== Design philosophy
+
+dTheorems started as because of some issues of cTheorems, in particular related to usage with Touying. Those issues came from design choices: theorem environments in cTheorems are packaged into some data, which is collected into a global state. This is very useful to do powerful stating, deferring and restating but is very heavy and can make interraction with other packages complicated.
+
+dTheorems has a less stateful approach and uses `context`-dependant code only where actually needed: for numbering, restating and QED symbol manipulation. 
 
 = Dependencies
 
@@ -385,7 +417,7 @@ Import all functions using
 
 #pagebreak()
 
-= Themes
+= Themes <themes>
 
 == thm-themes.ams <thm-themes-ams>
 
