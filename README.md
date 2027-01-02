@@ -2,8 +2,6 @@
 
 An implementation of numbered theorem environments in
 [typst](https://github.com/typst/typst).
-universe/package/ctheorems) in the
-official Typst [universe](https://typst.app/universe).
 Import with
 
 ```typst
@@ -35,10 +33,10 @@ mathematical writing.
 ## Manual and Examples
 Get acquainted with `dtheorems` by checking out the minimal example below!
 
-You can read the [manual](doc/manual.pdf) for a full walkthrough of functionality
+You can read the [manual](assets/manual.pdf) for a full walkthrough of functionality
 offered by this module.
 
-![basic example](./ex/basic.png)
+![basic example](./assets/basic.png)
 
 ### Preamble
 ```typst
